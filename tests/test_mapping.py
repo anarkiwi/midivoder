@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from librosa import midi_to_hz
 
 from midivoder.config import EncodeConfig
 from midivoder.midi import (
@@ -57,15 +58,13 @@ def test_bend_sign_and_range():
     assert bend_value(60.0, 69, 2.0) == -8192
 
 
-def _hz(note: float) -> float:
-    return 440.0 * 2.0 ** ((note - 69.0) / 12.0)
-
-
 def _cr2_firmware_pitch(note: int, value: int, bend_range: int) -> float:
     """PitchBender::BendHz: period interpolated toward note +/- range clamped to 0..96."""
     target = min(max(note + (bend_range if value > 0 else -bend_range), 0), 96)
     frac = abs(value) / 8192.0
-    return midi_float(1.0 / ((1.0 - frac) / _hz(note) + frac / _hz(target)))
+    return midi_float(
+        1.0 / ((1.0 - frac) / midi_to_hz(note) + frac / midi_to_hz(target))
+    )
 
 
 @pytest.mark.parametrize(
@@ -121,18 +120,12 @@ def _partial(start: float, end: float) -> Partial:
     )
 
 
-def test_non_overlapping_partials_reuse_channel(cfg):
-    """Sequential partials share one channel."""
-    partials = [_partial(0.0, 1.0), _partial(1.1, 2.0)]
+@pytest.mark.parametrize("second_start, shared", [(1.1, True), (0.5, False)])
+def test_partials_share_a_channel_only_when_sequential(cfg, second_start, shared):
+    """Sequential partials share one channel; concurrent ones get separate channels."""
+    partials = [_partial(0.0, 1.0), _partial(second_start, second_start + 1.0)]
     assignment = _assign_channels(partials, cfg)
-    assert assignment[0] == assignment[1]
-
-
-def test_overlapping_partials_use_distinct_channels(cfg):
-    """Concurrent partials get separate channels."""
-    partials = [_partial(0.0, 1.0), _partial(0.5, 1.5)]
-    assignment = _assign_channels(partials, cfg)
-    assert assignment[0] != assignment[1]
+    assert (assignment[0] == assignment[1]) is shared
 
 
 def test_percussion_channel_never_used_for_tonal(cfg):

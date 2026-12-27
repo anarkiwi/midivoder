@@ -69,3 +69,6 @@ roots = ["midivoder", "tests", "tools"]
 strict-roots = true
 strict-reasons = true
 vectorize = true
+
+[tool.pysayme.allow]
+"midivoder/midi.py:midi_float -> librosa:hz_to_midi" = {reason = "librosa is a test extra used only by metrics; the encoder must not need it at runtime", claim = "optional-extra"}
