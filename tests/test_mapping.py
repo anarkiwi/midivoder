@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from librosa import midi_to_hz
+import librosa
 
 from midivoder.config import EncodeConfig
 from midivoder.midi import (
@@ -63,7 +63,8 @@ def _cr2_firmware_pitch(note: int, value: int, bend_range: int) -> float:
     target = min(max(note + (bend_range if value > 0 else -bend_range), 0), 96)
     frac = abs(value) / 8192.0
     return midi_float(
-        1.0 / ((1.0 - frac) / midi_to_hz(note) + frac / midi_to_hz(target))
+        1.0
+        / ((1.0 - frac) / librosa.midi_to_hz(note) + frac / librosa.midi_to_hz(target))
     )
 
 
