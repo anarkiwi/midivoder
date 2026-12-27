@@ -25,5 +25,7 @@ jobs:
         run: docker run --rm midivoder-test black --check midivoder tests tools
       - name: pylint
         run: docker run --rm midivoder-test pylint midivoder tests tools
+      - name: pysayme
+        run: docker run --rm midivoder-test pysayme check --behaviour
       - name: pytest
         run: docker run --rm midivoder-test
