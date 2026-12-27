@@ -24,6 +24,7 @@ test = [
     "pytest-xdist>=3",
     "black>=24",
     "pylint>=3",
+    "pysayme>=0.15",
     "tqdm>=4",
 ]
 eval = [
@@ -62,3 +63,12 @@ disable = [
     "too-many-instance-attributes",
     "too-few-public-methods",
 ]
+
+[tool.pysayme]
+roots = ["midivoder", "tests", "tools"]
+strict-roots = true
+strict-reasons = true
+vectorize = true
+
+[tool.pysayme.allow]
+"midivoder/midi.py:midi_float -> librosa:hz_to_midi" = {reason = "librosa is a test extra used only by metrics; the encoder must not need it at runtime", claim = "optional-extra"}
